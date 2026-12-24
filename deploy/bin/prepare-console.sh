@@ -47,5 +47,5 @@ if [[ -f "${CONTRACT_SRC}" ]]; then
 fi
 
 echo "Console is ready: ${WORK_DIR}/console"
-echo "Start with: cd ${WORK_DIR}/console && bash start.sh"
+echo "Start with: cd ${WORK_DIR}/console && OPENSSL_CONF=/dev/null bash start.sh"
 echo "Then deploy: deploy FileEvidence"

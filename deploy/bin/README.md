@@ -41,9 +41,11 @@ bash compile-contract.sh
 
 ```bash
 cd fisco/console
-bash start.sh
+OPENSSL_CONF=/dev/null bash start.sh
 # deploy FileEvidence
 ```
+
+`OPENSSL_CONF=/dev/null` 用来避开 Ubuntu 22.04 及以上系统 OpenSSL 3 配置导致的 `libproviders.so` 报错。
 
 把返回的合约地址、节点 RPC 地址，以及 `nodes/<IP>/sdk` 证书交给后端配置。
 

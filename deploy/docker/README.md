@@ -8,6 +8,15 @@
 - Docker Compose
 - 能访问 GitHub 或 Gitee，用于构建镜像和生成链证书
 
+如果服务器访问 GitHub 失败，把下面文件放到 `deploy/docker/`：
+
+- ARM64 节点包：`fisco-bcos-linux-aarch64.tar.gz`
+- x86_64 节点包：`fisco-bcos-linux-x86_64.tar.gz`
+- 建链脚本：`build_chain.sh`
+- 控制台包：`console.tar.gz`
+
+`up.sh` 会先检查这些本地文件，构建镜像和生成链证书时优先使用它们。
+
 ## 启动
 
 ```bash
@@ -20,7 +29,7 @@ bash up.sh
 1. 构建节点、建链和控制台镜像
 2. 生成 4 个节点的证书和配置
 3. 启动 4 个节点容器和控制台容器
-4. 在控制台容器中编译 `FileEvidence.sol`
+4. 在控制台容器中编译 `FileEvidence.sol`，生成 ABI 和 BIN。编译时会跳过可选的并行静态分析。
 
 默认端口：
 
@@ -42,6 +51,8 @@ docker compose up -d --build
 bash console.sh
 # deploy FileEvidence
 ```
+
+如果启动时出现 `[libproviders.so: cannot open shared object file]`，这是 Ubuntu 22.04 及以上系统的 OpenSSL 3 配置和控制台自带 OpenSSL 1.1 不兼容。当前 `console.sh` 会设置 `OPENSSL_CONF=/dev/null` 避开这份系统配置。
 
 后端如果已经拿到 ABI 和 BIN，也可以在启动时自行部署合约，不必进入控制台。
 

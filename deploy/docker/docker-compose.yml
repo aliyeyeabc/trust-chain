@@ -3,19 +3,23 @@ name: trust-chain-fisco
 services:
   chain-init:
     build:
-      context: ./builder
+      context: .
+      dockerfile: builder/Dockerfile
     environment:
       CHAIN_VERSION: ${CHAIN_VERSION:-v3.17.1}
       NODE_COUNT: "4"
+      PACKAGE_DIR: /opt/packages
     volumes:
       - ./data:/data
+      - .:/opt/packages:ro
     networks:
       chain:
         ipv4_address: 172.28.0.10
 
   node0:
     build:
-      context: ./node
+      context: .
+      dockerfile: node/Dockerfile
       args:
         CHAIN_VERSION: ${CHAIN_VERSION:-v3.17.1}
     depends_on:
@@ -38,7 +42,8 @@ services:
 
   node1:
     build:
-      context: ./node
+      context: .
+      dockerfile: node/Dockerfile
       args:
         CHAIN_VERSION: ${CHAIN_VERSION:-v3.17.1}
     depends_on:
@@ -61,7 +66,8 @@ services:
 
   node2:
     build:
-      context: ./node
+      context: .
+      dockerfile: node/Dockerfile
       args:
         CHAIN_VERSION: ${CHAIN_VERSION:-v3.17.1}
     depends_on:
@@ -84,7 +90,8 @@ services:
 
   node3:
     build:
-      context: ./node
+      context: .
+      dockerfile: node/Dockerfile
       args:
         CHAIN_VERSION: ${CHAIN_VERSION:-v3.17.1}
     depends_on:
@@ -107,7 +114,8 @@ services:
 
   console:
     build:
-      context: ./console
+      context: .
+      dockerfile: console/Dockerfile
       args:
         CONSOLE_VERSION: ${CONSOLE_VERSION:-v3.7.0}
     depends_on:
@@ -115,6 +123,7 @@ services:
         condition: service_healthy
     environment:
       NODE_PEER: node0:20200
+      OPENSSL_CONF: /dev/null
     volumes:
       - ./data/sdk:/sdk:ro
       - ../../contracts:/contracts:ro
@@ -130,7 +139,8 @@ services:
 
   contract-compile:
     build:
-      context: ./console
+      context: .
+      dockerfile: console/Dockerfile
       args:
         CONSOLE_VERSION: ${CONSOLE_VERSION:-v3.7.0}
     depends_on:
@@ -140,6 +150,7 @@ services:
         condition: service_healthy
     environment:
       NODE_PEER: node0:20200
+      OPENSSL_CONF: /dev/null
     volumes:
       - ./data/sdk:/sdk:ro
       - ../../contracts:/contracts:ro

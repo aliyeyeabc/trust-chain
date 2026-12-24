@@ -5,6 +5,7 @@ CONSOLE_DIR="${CONSOLE_DIR:-/opt/console}"
 SDK_DIR="${SDK_DIR:-/sdk}"
 CONTRACT_SRC="${CONTRACT_SRC:-/contracts/FileEvidence.sol}"
 NODE_PEER="${NODE_PEER:-node0:20200}"
+export OPENSSL_CONF="${OPENSSL_CONF:-/dev/null}"
 
 if [[ ! -d "${SDK_DIR}" ]]; then
   echo "SDK certificates not found: ${SDK_DIR}"

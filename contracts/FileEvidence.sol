@@ -33,14 +33,16 @@ contract FileEvidence {
     event Revoked(string evidenceNo, string reason);
     event Superseded(string oldEvidenceNo, string newEvidenceNo);
 
+    // Use memory instead of calldata: each calldata string occupies two stack
+    // slots, and seven issue parameters overflow the EVM stack of 16.
     function issue(
-        string calldata evidenceNo,
-        string calldata fileHash,
-        string calldata issuerId,
+        string memory evidenceNo,
+        string memory fileHash,
+        string memory issuerId,
         uint256 issuedAt,
         uint256 version,
-        string calldata signature,
-        string calldata previousNo
+        string memory signature,
+        string memory previousNo
     ) external {
         require(bytes(evidenceNo).length > 0, "empty evidenceNo");
         require(bytes(fileHash).length > 0, "empty fileHash");
@@ -48,34 +50,50 @@ contract FileEvidence {
         require(bytes(signature).length > 0, "empty signature");
         require(version > 0, "invalid version");
 
-        bytes32 key = keccak256(bytes(evidenceNo));
-        require(!records[key].exists, "evidence exists");
-
-        records[key] = Record({
-            evidenceNo: evidenceNo,
-            fileHash: fileHash,
-            issuerId: issuerId,
-            issuedAt: issuedAt,
-            version: version,
-            signature: signature,
-            status: STATUS_ACTIVE,
-            supersededBy: "",
-            previousNo: previousNo,
-            revokeReason: "",
-            exists: true
-        });
-        hashIndex[keccak256(bytes(fileHash))].push(evidenceNo);
+        _saveRecord(evidenceNo, fileHash, issuerId, issuedAt, version, signature, previousNo);
 
         if (bytes(previousNo).length > 0) {
-            bytes32 previousKey = keccak256(bytes(previousNo));
-            require(records[previousKey].exists, "previous missing");
-            require(records[previousKey].status == STATUS_ACTIVE, "previous not active");
-            records[previousKey].status = STATUS_SUPERSEDED;
-            records[previousKey].supersededBy = evidenceNo;
-            emit Superseded(previousNo, evidenceNo);
+            _markSuperseded(previousNo, evidenceNo);
         }
 
         emit Issued(evidenceNo, fileHash, issuerId, version);
+    }
+
+    function _saveRecord(
+        string memory evidenceNo,
+        string memory fileHash,
+        string memory issuerId,
+        uint256 issuedAt,
+        uint256 version,
+        string memory signature,
+        string memory previousNo
+    ) private {
+        bytes32 key = keccak256(bytes(evidenceNo));
+        require(!records[key].exists, "evidence exists");
+
+        Record storage record = records[key];
+        record.evidenceNo = evidenceNo;
+        record.fileHash = fileHash;
+        record.issuerId = issuerId;
+        record.issuedAt = issuedAt;
+        record.version = version;
+        record.signature = signature;
+        record.status = STATUS_ACTIVE;
+        record.supersededBy = "";
+        record.previousNo = previousNo;
+        record.revokeReason = "";
+        record.exists = true;
+
+        hashIndex[keccak256(bytes(fileHash))].push(evidenceNo);
+    }
+
+    function _markSuperseded(string memory previousNo, string memory evidenceNo) private {
+        bytes32 previousKey = keccak256(bytes(previousNo));
+        require(records[previousKey].exists, "previous missing");
+        require(records[previousKey].status == STATUS_ACTIVE, "previous not active");
+        records[previousKey].status = STATUS_SUPERSEDED;
+        records[previousKey].supersededBy = evidenceNo;
+        emit Superseded(previousNo, evidenceNo);
     }
 
     function revoke(string calldata evidenceNo, string calldata reason) external {

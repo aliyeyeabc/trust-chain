@@ -16,21 +16,23 @@ mkdir -p "${CONSOLE_DIR}/contracts/solidity"
 cp "${CONTRACT_SRC}" "${CONSOLE_DIR}/contracts/solidity/FileEvidence.sol"
 
 cd "${CONSOLE_DIR}"
-bash contract2java.sh solidity -p com.trustchain.chain.contract -s contracts/solidity/FileEvidence.sol
+export OPENSSL_CONF="${OPENSSL_CONF:-/dev/null}"
+# -n skips optional EVM parallel analysis, which is not required for ABI/BIN.
+bash contract2java.sh solidity -n -p com.trustchain.chain.contract -s contracts/solidity/FileEvidence.sol
+
+if [[ ! -f abi/FileEvidence.abi || ! -f bin/FileEvidence.bin ]]; then
+  echo "Compile failed: FileEvidence ABI or BIN was not generated."
+  exit 1
+fi
 
 mkdir -p "${ROOT_DIR}/backend/src/main/resources/abi"
 mkdir -p "${ROOT_DIR}/backend/src/main/resources/bin"
 mkdir -p "${ROOT_DIR}/contracts/compiled"
 
-if [[ -f abi/FileEvidence.abi ]]; then
-  cp abi/FileEvidence.abi "${ROOT_DIR}/backend/src/main/resources/abi/FileEvidence.abi"
-  cp abi/FileEvidence.abi "${ROOT_DIR}/contracts/FileEvidence.abi"
-  cp abi/FileEvidence.abi "${ROOT_DIR}/contracts/compiled/FileEvidence.abi"
-fi
-
-if [[ -f bin/FileEvidence.bin ]]; then
-  cp bin/FileEvidence.bin "${ROOT_DIR}/backend/src/main/resources/bin/FileEvidence.bin"
-  cp bin/FileEvidence.bin "${ROOT_DIR}/contracts/compiled/FileEvidence.bin"
-fi
+cp abi/FileEvidence.abi "${ROOT_DIR}/backend/src/main/resources/abi/FileEvidence.abi"
+cp abi/FileEvidence.abi "${ROOT_DIR}/contracts/FileEvidence.abi"
+cp abi/FileEvidence.abi "${ROOT_DIR}/contracts/compiled/FileEvidence.abi"
+cp bin/FileEvidence.bin "${ROOT_DIR}/backend/src/main/resources/bin/FileEvidence.bin"
+cp bin/FileEvidence.bin "${ROOT_DIR}/contracts/compiled/FileEvidence.bin"
 
 echo "Compiled artifacts copied to backend resources and contracts/compiled"

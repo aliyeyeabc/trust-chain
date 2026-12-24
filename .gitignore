@@ -25,6 +25,9 @@ deploy/console/
 deploy/fisco/
 deploy/bin/fisco/
 deploy/docker/data/
+deploy/docker/*.tar.gz
+deploy/docker/build_chain.sh
+deploy/docker/console.tar.gz
 .env
 .env.local
 

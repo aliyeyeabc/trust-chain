@@ -10,7 +10,7 @@ RUN apt-get update \
         uuid-runtime \
     && rm -rf /var/lib/apt/lists/*
 
-COPY init-chain.sh /usr/local/bin/init-chain.sh
+COPY builder/init-chain.sh /usr/local/bin/init-chain.sh
 RUN chmod +x /usr/local/bin/init-chain.sh
 
 WORKDIR /data
