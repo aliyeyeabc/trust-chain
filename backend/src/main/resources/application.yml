@@ -1,0 +1,38 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: trust-chain
+  profiles:
+    active: local
+  servlet:
+    multipart:
+      max-file-size: 2048MB
+      max-request-size: 2048MB
+  jackson:
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+
+trustchain:
+  file:
+    storage-dir: data/files
+    max-size-bytes: 0
+  jwt:
+    secret: ""
+    access-token-minutes: 30
+    refresh-token-days: 7
+  admin:
+    username: admin
+    password: ""
+  issuer:
+    id: default-org
+    private-key-path: data/keys/issuer-ecdsa.pem
+  chain:
+    enabled: false
+    config-file: data/chain/config.toml
+    group: group0
+    contract-address: ""
+    abi-path: classpath:abi/FileEvidence.abi
+    bin-path: classpath:bin/FileEvidence.bin

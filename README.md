@@ -411,7 +411,7 @@ FISCO BCOS 3.x 的具体小版本在编写部署脚本时选定，原则是与 J
 6. 完成 Vue 3 管理端和审计
 7. 用“原文通过、改一字失败、作废后失败”三类用例验收
 
-在数据库连接信息和链节点信息到位之前，可以先完成不依赖真实环境的代码骨架、合约和部署脚本。
+当前仓库已经落下第一期代码：部署脚本、存证合约、后端 API 和管理端。数据库和链节点仍待接入后做联调验收。
 
 ---
 
@@ -421,8 +421,7 @@ FISCO BCOS 3.x 的具体小版本在编写部署脚本时选定，原则是与 J
 
 1. PostgreSQL 连接信息，包括地址、端口、库名、账号
 2. FISCO BCOS 服务器部署完成后的节点地址、端口和 SDK 连接信息
-3. 初始管理员的用户名；密码通过本地配置提供，不写入本文档
-4. 是否现在开始编写部署脚本、合约和代码骨架
+3. 初始管理员的用户名；当前示例默认 `admin`，密码通过本地配置提供，不写入本文档
 
 ---
 
@@ -432,3 +431,62 @@ FISCO BCOS 3.x 的具体小版本在编写部署脚本时选定，原则是与 J
 - 新确认一项，就从第 14 节移出，并更新相关设计说明。
 - 实现过程中如果必须调整已确认结论，先改本文档，再改代码。
 - 数据库连接信息、链节点信息只用于本地配置，不写入本文档正文。
+
+---
+
+## 16. 当前代码结构
+
+```text
+trust-chain
+  ├── README.md
+  ├── backend          Spring Boot 3 服务
+  ├── frontend         Vue 3 管理端
+  ├── contracts        FileEvidence 存证合约
+  └── deploy           FISCO BCOS 3.x 部署脚本
+```
+
+已实现：
+
+- JWT 登录、刷新令牌、退出登录
+- 管理员、签发员、核验员权限
+- 本地文件存储与 SHA-256
+- 存证编号 `EVyyyyMMddNNNN`
+- 签发、失败重试、作废、查询
+- 按文件或存证编号核验
+- 审计日志
+- FISCO BCOS 3 Java SDK 适配层
+
+链未启用时，后端可以启动并完成登录和用户管理；签发、核验、作废会返回链未就绪。
+
+---
+
+## 17. 本地运行
+
+本机已使用现有 Java 17、Maven 和 Node。不要在本机安装 PostgreSQL 或 FISCO BCOS。
+
+### 17.1 后端
+
+1. 复制 `backend/src/main/resources/application-local.yml.example` 为 `backend/src/main/resources/application-local.yml`
+2. 填入现有 PostgreSQL 连接、JWT 密钥和管理员密码
+3. 如已部署链，再把 `trustchain.chain.enabled` 设为 `true`，并准备 `data/chain/config.toml`、SDK 证书和合约地址
+
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+首次启动会建表，并按本地配置初始化管理员。
+
+### 17.2 管理端
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+开发服务默认 `http://127.0.0.1:5173`，并把 `/api` 代理到 `http://127.0.0.1:8080`。
+
+### 17.3 链
+
+在链服务器上按 `deploy/README.md` 选择二进制或 Docker 方式部署。部署完成后，再提供节点地址、证书和合约地址。

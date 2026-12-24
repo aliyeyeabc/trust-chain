@@ -1,0 +1,16 @@
+[cryptoMaterial]
+certPath = "conf"
+useSMCrypto = "false"
+enableSsl = "true"
+
+[network]
+messageTimeout = "10000"
+defaultGroup = "group0"
+peers = ["CHAIN_SERVER_IP:20200"]
+
+[account]
+keyStoreDir = "account"
+accountFileFormat = "pem"
+
+[threadPool]
+threadPoolSize = "8"

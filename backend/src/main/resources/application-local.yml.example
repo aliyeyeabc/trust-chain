@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/trust_chain
+    username: trust_chain
+    password: CHANGE_ME
+    driver-class-name: org.postgresql.Driver
+
+trustchain:
+  jwt:
+    secret: CHANGE_ME_TO_A_LONG_RANDOM_SECRET
+  admin:
+    username: admin
+    password: CHANGE_ME
+  chain:
+    enabled: false
+    config-file: data/chain/config.toml
+    contract-address: ""
